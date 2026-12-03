@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import { countChangeovers, validateDemand } from "../core/heijunka";
 import { DEFAULT_LINE_CONFIG } from "../core/model";
 import {
+  CONTROL_RANGES,
   type ControlsValue,
   createControls,
   DEFAULT_CONTROLS,
+  type IntegerRange,
   type NumericField,
   toLineConfig,
   toOrders,
@@ -147,6 +149,16 @@ describe("createControls", () => {
     expect(find<HTMLInputElement>('input[type="checkbox"]').checked).toBe(false);
     expect(find<HTMLInputElement>("#takt-demand-city").value).toBe("8");
     expect(find<HTMLInputElement>("#takt-seed").value).toBe(String(DEFAULT_LINE_CONFIG.seed));
+  });
+
+  it.each<[string, IntegerRange]>([
+    ["#takt-wipLimit", CONTROL_RANGES.wipLimit],
+    ["#takt-changeoverTime", CONTROL_RANGES.changeoverTime],
+    ["#takt-demand-suv", CONTROL_RANGES.demand],
+  ])("borne %s avec les plages imposées aussi aux liens partagés", (selector, range) => {
+    const input = mount().find<HTMLInputElement>(selector);
+
+    expect([input.min, input.max]).toEqual([String(range.min), String(range.max)]);
   });
 
   it("n'active la limite d'en-cours qu'en flux tiré", () => {
