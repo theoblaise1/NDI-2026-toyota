@@ -1,17 +1,42 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { APP_INTRO, APP_TAGLINE, APP_TITLE, mountApp } from "./app";
+import {
+  APP_INTRO,
+  APP_TAGLINE,
+  APP_TITLE,
+  type AppOptions,
+  mountApp,
+  type PageHistory,
+} from "./app";
+import { encodeControls } from "./share/state-codec";
+import { type ControlsValue, DEFAULT_CONTROLS } from "./ui/controls";
 import { DEFAULT_DELAY } from "./ui/player";
 
-function mount(): HTMLElement {
+const PAGE_URL = "https://exemple.test/takt/";
+const PULL_CONTROLS: ControlsValue = { ...DEFAULT_CONTROLS, flow: "pull" };
+
+/** Page factice : son adresse (avec un éventuel fragment) et un historique espion. */
+function fakePage(controls?: ControlsValue) {
+  const hash = controls === undefined ? "" : `#${encodeControls(controls)}`;
+  return {
+    location: { hash, href: `${PAGE_URL}${hash}` },
+    history: { replaceState: vi.fn<PageHistory["replaceState"]>() },
+  };
+}
+
+function mount(options: AppOptions = fakePage()): HTMLElement {
   const root = document.createElement("main");
   document.body.replaceChildren(root);
-  mountApp(root);
+  mountApp(root, options);
   return root;
 }
 
 function text(root: HTMLElement, selector: string): string {
   return root.querySelector(selector)?.textContent ?? "";
+}
+
+function sharedLink(root: HTMLElement): string {
+  return root.querySelector<HTMLInputElement>("#takt-share-url")?.value ?? "";
 }
 
 function press(target: EventTarget, key: string): void {
@@ -30,6 +55,7 @@ function edit(root: HTMLElement, selector: string, update: (input: HTMLInputElem
 describe("mountApp", () => {
   beforeEach(() => {
     document.body.innerHTML = "";
+    window.history.replaceState(null, "", "/");
     vi.useFakeTimers();
   });
 
@@ -58,6 +84,7 @@ describe("mountApp", () => {
       "Réglages",
       "Indicateurs",
       "Journal des événements",
+      "Partager cette ligne",
     ]);
   });
 
@@ -93,8 +120,9 @@ describe("mountApp", () => {
     expect(text(root, ".buffer-text")).toContain("cartes kanban");
   });
 
-  it("garde la simulation en cours quand une saisie est invalide", () => {
-    const root = mount();
+  it("garde la simulation en cours et l'URL quand une saisie est invalide", () => {
+    const page = fakePage();
+    const root = mount(page);
     press(root, "n");
     edit(root, "#takt-demand-city", (input) => {
       input.value = "-1";
@@ -102,6 +130,40 @@ describe("mountApp", () => {
 
     expect(text(root, ".player-clock")).toMatch(/^Tick 1 · /);
     expect(text(root, "#takt-demand-city-error")).not.toBe("");
+    expect(page.history.replaceState).toHaveBeenCalledTimes(1);
+  });
+
+  it("rouvre la ligne avec les réglages du lien", () => {
+    const root = mount(fakePage(PULL_CONTROLS));
+
+    expect(root.querySelector<HTMLInputElement>('input[value="pull"]')?.checked).toBe(true);
+    expect(text(root, ".buffer-text")).toContain("cartes kanban");
+    expect(sharedLink(root)).toBe(`${PAGE_URL}#${encodeControls(PULL_CONTROLS)}`);
+  });
+
+  it("inscrit chaque réglage valide dans l'URL et dans le lien à partager", () => {
+    const page = fakePage();
+    const root = mount(page);
+    edit(root, 'input[value="pull"]', (input) => {
+      input.checked = true;
+    });
+    const fragment = `#${encodeControls(PULL_CONTROLS)}`;
+
+    expect(page.history.replaceState).toHaveBeenLastCalledWith(null, "", fragment);
+    expect(sharedLink(root)).toBe(`${PAGE_URL}${fragment}`);
+    expect(root.querySelector(".panel-share svg[role='img']")).not.toBeNull();
+  });
+
+  it("lit et réécrit par défaut l'URL de la fenêtre", () => {
+    window.history.replaceState(null, "", `#${encodeControls(PULL_CONTROLS)}`);
+    const root = document.createElement("main");
+    mountApp(root);
+    edit(root, "#takt-seed", (input) => {
+      input.value = "7";
+    });
+
+    expect(window.location.hash).toBe(`#${encodeControls({ ...PULL_CONTROLS, seed: 7 })}`);
+    expect(sharedLink(root)).toBe(window.location.href);
   });
 
   it("remplace le contenu existant et démonte le montage précédent", () => {

@@ -1,8 +1,10 @@
 /**
  * Composition de l'application : en-tête, lecteur et vue de la ligne, réglages,
- * indicateurs et journal. Chaque partie vit dans son propre module de `ui/`.
+ * indicateurs, journal et partage. Chaque partie vit dans son propre module de `ui/`.
+ * Les réglages vivent aussi dans le fragment de l'URL : un lien rouvre le même scénario.
  */
 import { createSimulation, type SimState } from "./core/simulation";
+import { decodeControls, encodeControls } from "./share/state-codec";
 import {
   type ControlsValue,
   createControls,
@@ -21,6 +23,7 @@ import {
   type PlayerSnapshot,
   type Scheduler,
 } from "./ui/player";
+import { createSharePanel } from "./ui/share-panel";
 
 export const APP_TITLE = "Takt";
 export const APP_TAGLINE = "La ligne TPS jouable : construisez la qualité à chaque poste.";
@@ -28,10 +31,33 @@ export const APP_INTRO =
   "Takt simule une ligne de cinq postes, de l'emboutissage au contrôle final. " +
   "Lancez en flux poussé, puis activez le flux tiré et le Jidoka : comparez les indicateurs.";
 
+/** Adresse de la page, d'où l'on lit les réglages partagés (sous-ensemble de `Location`). */
+export interface PageLocation {
+  readonly hash: string;
+  readonly href: string;
+}
+
+/** Historique de navigation (sous-ensemble de `History`). */
+export interface PageHistory {
+  replaceState(data: unknown, unused: string, url?: string): void;
+}
+
 /** Options de montage, surtout utiles aux tests. */
 export interface AppOptions {
   /** Ordonnanceur des ticks ; minuteries de la fenêtre par défaut. */
   readonly scheduler?: Scheduler;
+  /** Adresse de la page ; `window.location` par défaut. */
+  readonly location?: PageLocation;
+  /** Historique de navigation ; `window.history` par défaut. */
+  readonly history?: PageHistory;
+}
+
+/** Lien du scénario : les réglages sont lus puis réécrits dans le fragment de l'URL. */
+interface ScenarioLink {
+  /** Réglages lus dans l'URL au montage ; les réglages par défaut pour tout champ illisible. */
+  readonly initial: ControlsValue;
+  /** Inscrit les réglages dans l'URL (sans entrée d'historique) et rend le lien absolu. */
+  save(value: ControlsValue): string;
 }
 
 /** Démontage de l'application déjà présente dans une racine (minuterie, raccourcis). */
@@ -39,6 +65,17 @@ const unmountByRoot = new WeakMap<HTMLElement, () => void>();
 
 function simulationFrom(value: ControlsValue): SimState {
   return createSimulation(toLineConfig(value), toOrders(value));
+}
+
+function scenarioLink(pageLocation: PageLocation, pageHistory: PageHistory): ScenarioLink {
+  return {
+    initial: decodeControls(pageLocation.hash, DEFAULT_CONTROLS),
+    save(value) {
+      const fragment = `#${encodeControls(value)}`;
+      pageHistory.replaceState(null, "", fragment);
+      return new URL(fragment, pageLocation.href).href;
+    },
+  };
 }
 
 function header(): HTMLElement {
@@ -67,18 +104,24 @@ function panel(id: string, title: string, ...content: readonly Child[]): HTMLEle
  */
 export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
   unmountByRoot.get(root)?.();
+  const { location: pageLocation, history: pageHistory, ...playerOptions } = options;
+  const link = scenarioLink(pageLocation ?? window.location, pageHistory ?? window.history);
   const line = createLineView();
   const kpis = createKpiBoard();
   const log = createEventLog();
+  const share = createSharePanel();
   const render = (snapshot: PlayerSnapshot): void => {
     bar.update(snapshot);
     for (const view of [line, kpis, log]) {
       view.update(snapshot.state);
     }
   };
-  const player = createPlayer(simulationFrom(DEFAULT_CONTROLS), { ...options, onChange: render });
+  const player = createPlayer(simulationFrom(link.initial), { ...playerOptions, onChange: render });
   const bar = createPlayerBar(player);
-  const controls = createControls(DEFAULT_CONTROLS, (value) => player.load(simulationFrom(value)));
+  const controls = createControls(link.initial, (value) => {
+    player.load(simulationFrom(value));
+    share.update(link.save(value));
+  });
   root.replaceChildren(
     header(),
     h(
@@ -88,9 +131,11 @@ export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
       panel("controls", "Réglages", controls.element),
       panel("kpis", "Indicateurs", kpis.element),
       panel("events", "Journal des événements", log.element),
+      panel("share", "Partager cette ligne", share.element),
     ),
   );
   render(player.snapshot());
+  share.update(link.save(link.initial));
   const unbindShortcuts = bindShortcuts(root, player);
   unmountByRoot.set(root, () => {
     unbindShortcuts();
