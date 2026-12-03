@@ -98,12 +98,18 @@ function panel(id: string, title: string, ...content: readonly Child[]): HTMLEle
   );
 }
 
+/** Démonte l'application d'une racine : arrête la lecture et débranche les raccourcis. */
+export function unmountApp(root: HTMLElement): void {
+  unmountByRoot.get(root)?.();
+  unmountByRoot.delete(root);
+}
+
 /**
  * Monte l'application dans l'élément racine fourni, en remplaçant son contenu.
  * Un second montage dans la même racine démonte proprement le précédent.
  */
 export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
-  unmountByRoot.get(root)?.();
+  unmountApp(root);
   const { location: pageLocation, history: pageHistory, ...playerOptions } = options;
   const link = scenarioLink(pageLocation ?? window.location, pageHistory ?? window.history);
   const line = createLineView();
@@ -136,7 +142,8 @@ export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
   );
   render(player.snapshot());
   share.update(link.save(link.initial));
-  const unbindShortcuts = bindShortcuts(root, player);
+  // Raccourcis écoutés sur toute la page : ils répondent dès le chargement, focus sur <body>.
+  const unbindShortcuts = bindShortcuts(root.ownerDocument.documentElement, player);
   unmountByRoot.set(root, () => {
     unbindShortcuts();
     player.pause();

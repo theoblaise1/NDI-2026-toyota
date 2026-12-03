@@ -272,7 +272,8 @@ export function handleShortcut(event: KeyboardEvent, player: Player): void {
 }
 
 /**
- * Branche les raccourcis clavier sur la racine de l'application.
+ * Branche les raccourcis clavier sur un élément et tout ce qu'il contient
+ * (la page entière, `<html>`, dans l'application).
  * @returns une fonction qui les débranche.
  */
 export function bindShortcuts(root: HTMLElement, player: Player): () => void {
