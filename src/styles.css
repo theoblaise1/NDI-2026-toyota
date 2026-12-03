@@ -88,7 +88,10 @@ body {
   margin: 0.75rem 0 0;
 }
 
-/* Mise en page : la ligne sur toute la largeur, puis réglages à gauche et tableaux à droite */
+/*
+ * Mise en page : la ligne sur toute la largeur, puis réglages à gauche et tableaux à droite,
+ * et le partage en pied, sur toute la largeur.
+ */
 
 .workspace {
   display: grid;
@@ -103,7 +106,8 @@ body {
     align-items: start;
   }
 
-  .panel-line {
+  .panel-line,
+  .panel-share {
     grid-column: 1 / -1;
   }
 
@@ -152,7 +156,8 @@ body {
   gap: 0.5rem;
 }
 
-.player-button {
+.player-button,
+.share-copy {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -168,7 +173,8 @@ body {
   cursor: pointer;
 }
 
-.player-button:hover {
+.player-button:hover,
+.share-copy:hover {
   border-color: var(--ink);
 }
 
@@ -583,10 +589,86 @@ kbd {
   color: var(--status-blocked);
 }
 
+/* Partage : le QR code reste noir sur blanc, même en thème sombre, pour être lu au scanner */
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 2rem;
+}
+
+.share-details {
+  display: grid;
+  flex: 1 1 20rem;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.share-intro {
+  max-width: 65ch;
+  margin: 0;
+}
+
+.share-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.share-field label {
+  font-weight: 600;
+}
+
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.share-url {
+  flex: 1 1 16rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: 0.25rem;
+  color: var(--ink);
+  background: var(--surface);
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+}
+
+.share-status {
+  min-height: 1.5em;
+  margin: 0;
+  font-weight: 600;
+}
+
+.share-qr {
+  box-sizing: border-box;
+  width: min(12rem, 100%);
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  color: #000000;
+  background: #ffffff;
+  forced-color-adjust: none;
+}
+
+.share-qr:empty {
+  display: none;
+}
+
+.qr-code {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* Animations : uniquement si l'utilisateur ne demande pas de réduire les mouvements */
 
 @media (prefers-reduced-motion: no-preference) {
   .player-button,
+  .share-copy,
   .slot {
     transition:
       background-color 150ms ease,
