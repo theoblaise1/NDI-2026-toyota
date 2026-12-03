@@ -57,6 +57,8 @@ jobs:
           name: lcov
           path: coverage
 
+      # Mêmes paramètres que le scan imposé par l'usine Toyota (sources = tout le dépôt,
+      # tests exclus de la seule mesure de couverture) : le gate de la PR prédit celui de main.
       - name: Analyse SonarCloud de la pull request (bloquante)
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
@@ -67,6 +69,7 @@ jobs:
             -Dsonar.organization=${{ vars.SONAR_ORG }}
             -Dsonar.projectKey=${{ github.repository_owner }}_${{ github.event.repository.name }}
             -Dsonar.sources=.
+            -Dsonar.coverage.exclusions=**/*.test.*,**/*.spec.*,**/test/**,**/tests/**
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.qualitygate.wait=true
             -Dsonar.qualitygate.timeout=300
