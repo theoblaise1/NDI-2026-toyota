@@ -11,3 +11,4 @@ artefact/
 .idea/
 .env
 .env.*
+.claude/

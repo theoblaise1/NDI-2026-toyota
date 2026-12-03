@@ -12,7 +12,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build --base=./",
     "preview": "vite preview --base=./",
-    "test": "vitest run --coverage.include=\"src/**/*.ts\" --coverage.exclude=\"src/**/*.test.ts\"",
+    "test": "vitest run --exclude \".claude/**\" --coverage.include=\"src/**/*.ts\" --coverage.exclude=\"src/**/*.test.ts\"",
     "test:watch": "vitest",
     "coverage": "npm test -- --coverage --coverage.reporter=text --coverage.reporter=lcov",
     "lint": "biome check .",
