@@ -11,12 +11,12 @@ par l'expérience pourquoi le flux tiré, le Jidoka, le Heijunka et le Kaizen ch
 Le produit est fabriqué comme une voiture sur la ligne d'Onnaing : la qualité est construite à chaque poste,
 pas contrôlée en bout de chaîne.
 
-| Principe TPS | Dans ce dépôt |
-| --- | --- |
+| Principe TPS                                     | Dans ce dépôt                                                                                                        |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | **Jidoka** — la ligne s'arrête au premier défaut | Le workflow Toyota et la CI bloquent tout merge si un test, le typage, le lint ou le Quality Gate SonarCloud échoue. |
-| **Poka-yoke** — empêcher l'erreur d'entrer | Hook `pre-commit` local, TypeScript strict, Biome (lint + format), fins de ligne LF imposées. |
-| **Kaizen** — amélioration continue | Petits incréments livrés par pull request, chacun mesuré par SonarCloud. |
-| **Heijunka** — lissage | Un rythme de livraison régulier toute la nuit, sans rush final. |
+| **Poka-yoke** — empêcher l'erreur d'entrer       | Hook `pre-commit` local, TypeScript strict, Biome (lint + format), fins de ligne LF imposées.                        |
+| **Kaizen** — amélioration continue               | Petits incréments livrés par pull request, chacun mesuré par SonarCloud.                                             |
+| **Heijunka** — lissage                           | Un rythme de livraison régulier toute la nuit, sans rush final.                                                      |
 
 ## Démarrer
 

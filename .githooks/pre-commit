@@ -1,0 +1,8 @@
+#!/bin/sh
+# Poka-yoke : un défaut ne doit jamais entrer dans la ligne.
+# Activation : npm run hooks
+set -e
+echo "Poka-yoke : lint + typage + tests avant commit..."
+npm run --silent lint
+npm run --silent typecheck
+npm test --silent
