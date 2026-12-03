@@ -7,6 +7,7 @@ import {
   type AppOptions,
   mountApp,
   type PageHistory,
+  unmountApp,
 } from "./app";
 import { encodeControls } from "./share/state-codec";
 import { type ControlsValue, DEFAULT_CONTROLS } from "./ui/controls";
@@ -24,9 +25,19 @@ function fakePage(controls?: ControlsValue) {
   };
 }
 
-function mount(options: AppOptions = fakePage()): HTMLElement {
+/** Racines montées par le test en cours, démontées après chaque test. */
+const mounted: HTMLElement[] = [];
+
+/** Crée une racine attachée à la page, comme `<main id="app">`. */
+function attachedRoot(): HTMLElement {
   const root = document.createElement("main");
   document.body.replaceChildren(root);
+  mounted.push(root);
+  return root;
+}
+
+function mount(options: AppOptions = fakePage()): HTMLElement {
+  const root = attachedRoot();
   mountApp(root, options);
   return root;
 }
@@ -60,6 +71,9 @@ describe("mountApp", () => {
   });
 
   afterEach(() => {
+    for (const root of mounted.splice(0)) {
+      unmountApp(root);
+    }
     vi.useRealTimers();
   });
 
@@ -106,6 +120,24 @@ describe("mountApp", () => {
     expect(root.querySelector('[aria-pressed="true"]')).not.toBeNull();
     expect(root.querySelectorAll(".event").length).toBeGreaterThan(0);
     expect(text(root, '[data-kpi="bottleneck"] .kpi-value')).not.toBe("Aucun");
+  });
+
+  it("répond aux raccourcis dès le chargement, focus sur la page", () => {
+    const root = mount();
+    press(document.body, " ");
+    vi.advanceTimersByTime(DEFAULT_DELAY * 3);
+
+    expect(text(root, ".player-clock")).toMatch(/^Tick 3 · /);
+  });
+
+  it("démonte la lecture et les raccourcis", () => {
+    const root = mount();
+    press(document.body, " ");
+    unmountApp(root);
+    press(document.body, "n");
+
+    expect(vi.getTimerCount()).toBe(0);
+    expect(text(root, ".player-clock")).toBe("Tick 0 · 0 / 16 voitures livrées");
   });
 
   it("recrée la simulation quand les réglages changent", () => {
@@ -156,7 +188,7 @@ describe("mountApp", () => {
 
   it("lit et réécrit par défaut l'URL de la fenêtre", () => {
     window.history.replaceState(null, "", `#${encodeControls(PULL_CONTROLS)}`);
-    const root = document.createElement("main");
+    const root = attachedRoot();
     mountApp(root);
     edit(root, "#takt-seed", (input) => {
       input.value = "7";
@@ -167,7 +199,7 @@ describe("mountApp", () => {
   });
 
   it("remplace le contenu existant et démonte le montage précédent", () => {
-    const root = document.createElement("main");
+    const root = attachedRoot();
     root.textContent = "ancien contenu";
     mountApp(root);
     press(root, " ");
