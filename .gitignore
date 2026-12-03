@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+coverage-artifacts/
+.scannerwork/
+artefact/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.env
+.env.*

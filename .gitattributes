@@ -1,0 +1,5 @@
+# Poka-yoke : fins de ligne LF partout (le fichier d'appel Toyota est contrôlé par hash).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
