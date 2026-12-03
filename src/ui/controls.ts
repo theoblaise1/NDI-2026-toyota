@@ -55,6 +55,22 @@ export interface FieldError {
   readonly message: string;
 }
 
+/** Plage d'un réglage entier, bornes incluses. */
+export interface IntegerRange {
+  readonly min: number;
+  readonly max: number;
+}
+
+/**
+ * Plages proposées par le formulaire. Elles bornent aussi les réglages lus dans un lien
+ * partagé, qui ne peut ainsi ni dépasser un curseur ni lancer une simulation démesurée.
+ */
+export const CONTROL_RANGES = {
+  wipLimit: { min: 1, max: 10 },
+  changeoverTime: { min: 0, max: 6 },
+  demand: { min: 0, max: 20 },
+} as const satisfies Readonly<Record<string, IntegerRange>>;
+
 const LINE_FIELDS: readonly LineField[] = ["wipLimit", "changeoverTime", "seed"];
 const NO_DEMAND: Demand = { city: 0, suv: 0, hybrid: 0 };
 
@@ -223,8 +239,7 @@ function demandInput(initial: ControlsValue, model: ModelId): NumericView {
     field: demandField(model),
     label: MODEL_LABELS[model],
     value: initial.demand[model],
-    min: 0,
-    max: 20,
+    ...CONTROL_RANGES.demand,
   });
 }
 
@@ -237,16 +252,14 @@ function numericFields(
       field: "wipLimit",
       label: "Limite d'en-cours (cartes kanban par stock)",
       value: initial.wipLimit,
-      min: 1,
-      max: 10,
+      ...CONTROL_RANGES.wipLimit,
       hint: "Utilisée en flux tiré uniquement.",
     }),
     changeoverTime: numericField({
       field: "changeoverTime",
       label: "Changement de série (SMED)",
       value: initial.changeoverTime,
-      min: 0,
-      max: 6,
+      ...CONTROL_RANGES.changeoverTime,
       hint: "Temps perdu par un poste qui change de modèle.",
       type: "range",
       extra: [changeoverOutput],
