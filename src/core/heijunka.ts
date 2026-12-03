@@ -37,6 +37,33 @@ function hasEarlierDeadline(model: ModelId, other: ModelId, leveling: Leveling):
   return (produced[model] + 1) * demand[other] < (produced[other] + 1) * demand[model];
 }
 
+/** Garde le modèle à l'échéance la plus proche parmi les modèles disponibles au créneau. */
+function earlier(
+  best: ModelId | null,
+  model: ModelId,
+  slot: number,
+  leveling: Leveling,
+): ModelId | null {
+  if (!isAvailable(model, slot, leveling)) {
+    return best;
+  }
+  if (best === null || hasEarlierDeadline(model, best, leveling)) {
+    return model;
+  }
+  return best;
+}
+
+/** Modèle à lancer au créneau donné, ou `null` une fois toute la demande lancée. */
+function nextModel(slot: number, leveling: Leveling): ModelId | null {
+  if (slot >= leveling.total) {
+    return null;
+  }
+  return MODEL_IDS.reduce<ModelId | null>(
+    (best, model) => earlier(best, model, slot, leveling),
+    null,
+  );
+}
+
 /**
  * Lissage par échéance au plus tôt : à chaque créneau, parmi les modèles disponibles,
  * on lance celui dont l'échéance idéale est la plus proche (ordre canonique en cas
@@ -47,12 +74,11 @@ function leveledSequence(demand: Demand): ModelId[] {
   const total = MODEL_IDS.reduce((sum, model) => sum + demand[model], 0);
   const leveling: Leveling = { demand, total, produced: { city: 0, suv: 0, hybrid: 0 } };
   const sequence: ModelId[] = [];
-  for (let slot = 0; slot < total; slot += 1) {
-    const next = MODEL_IDS.filter((model) => isAvailable(model, slot, leveling)).reduce(
-      (best, model) => (hasEarlierDeadline(model, best, leveling) ? model : best),
-    );
+  let next = nextModel(0, leveling);
+  while (next !== null) {
     leveling.produced[next] += 1;
     sequence.push(next);
+    next = nextModel(sequence.length, leveling);
   }
   return sequence;
 }
