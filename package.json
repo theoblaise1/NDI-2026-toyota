@@ -4,6 +4,22 @@
   "private": true,
   "description": "Takt - simulateur jouable du Toyota Production System",
   "license": "MIT",
+  "homepage": "https://theoblaise1.github.io/NDI-2026-toyota/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theoblaise1/NDI-2026-toyota.git"
+  },
+  "bugs": {
+    "url": "https://github.com/theoblaise1/NDI-2026-toyota/issues"
+  },
+  "keywords": [
+    "toyota-production-system",
+    "lean",
+    "kanban",
+    "jidoka",
+    "heijunka",
+    "simulation"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
