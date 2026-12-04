@@ -5,6 +5,7 @@ import {
   findStep,
   KAIZEN_PATH,
   type KaizenStep,
+  nextStep,
   type StepSettings,
 } from "./kaizen-path";
 import { computeKpis, type Kpis } from "./kpi";
@@ -176,5 +177,20 @@ describe("findStep", () => {
 
   it("ne reconnaît aucune étape pour des réglages libres", () => {
     expect(findStep({ ...stepById("smed").settings, changeoverTime: 1 })).toBeNull();
+  });
+});
+
+describe("nextStep", () => {
+  it("donne l'étape suivante du parcours", () => {
+    expect(nextStep(stepById("depart"))?.id).toBe("flux-tire");
+    expect(nextStep(stepById("heijunka"))?.id).toBe("smed");
+  });
+
+  it("s'arrête après la dernière étape", () => {
+    expect(nextStep(stepById("smed"))).toBeNull();
+  });
+
+  it("ne connaît pas d'étape hors du parcours", () => {
+    expect(nextStep({ ...stepById("depart") })).toBeNull();
   });
 });
