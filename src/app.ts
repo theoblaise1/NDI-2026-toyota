@@ -36,7 +36,8 @@ export const APP_TITLE = "Takt";
 export const APP_TAGLINE = "La ligne TPS jouable : construisez la qualité à chaque poste.";
 export const APP_INTRO =
   "Takt simule une ligne de cinq postes, de l'emboutissage au contrôle final. " +
-  "Lancez en flux poussé, puis activez le flux tiré et le Jidoka : comparez les indicateurs.";
+  "Suivez le parcours Kaizen, un principe TPS à la fois, et mesurez vos progrès dans le bilan : " +
+  "chaque production terminée y est comparée à la précédente.";
 
 /** Adresse de la page, d'où l'on lit les réglages partagés (sous-ensemble de `Location`). */
 export interface PageLocation {
