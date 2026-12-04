@@ -151,7 +151,7 @@ export function createYamazumiView(): View<SimState> {
     element: h(
       "div",
       { class: "yamazumi" },
-      h("table", { class: "yamazumi-table" }, renderHead(), body),
+      h("table", { class: "data-table yamazumi-table" }, renderHead(), body),
       summary,
       renderLegend(),
     ),
