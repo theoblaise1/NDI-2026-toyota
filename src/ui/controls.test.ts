@@ -90,7 +90,8 @@ describe("validateControls", () => {
 
 function mount(initial: ControlsValue = DEFAULT_CONTROLS) {
   const onChange = vi.fn<(value: ControlsValue) => void>();
-  const { element } = createControls(initial, onChange);
+  const controls = createControls(initial, onChange);
+  const { element } = controls;
   document.body.replaceChildren(element);
   const find = <T extends Element>(selector: string): T => {
     const found = element.querySelector<T>(selector);
@@ -99,7 +100,7 @@ function mount(initial: ControlsValue = DEFAULT_CONTROLS) {
     }
     return found;
   };
-  return { form: element, onChange, find };
+  return { form: element, controls, onChange, find };
 }
 
 function edit(input: HTMLInputElement, value: string): void {
@@ -264,5 +265,44 @@ describe("createControls", () => {
     form.dispatchEvent(submit);
 
     expect(submit.defaultPrevented).toBe(true);
+  });
+});
+
+describe("Controls.set et Controls.value", () => {
+  const target: ControlsValue = {
+    flow: "pull",
+    wipLimit: 3,
+    jidoka: true,
+    sequencing: "leveled",
+    changeoverTime: 0,
+    demand: { city: 5, suv: 3, hybrid: 2 },
+    seed: 42,
+  };
+
+  it("lit les réglages saisis", () => {
+    const { controls } = mount();
+
+    expect(controls.value()).toEqual(DEFAULT_CONTROLS);
+  });
+
+  it("réécrit chaque champ du formulaire et transmet les nouveaux réglages", () => {
+    const { controls, find, onChange } = mount();
+    controls.set(target);
+
+    expect(controls.value()).toEqual(target);
+    expect(find<HTMLInputElement>('input[value="pull"]').checked).toBe(true);
+    expect(find<HTMLInputElement>('input[value="push"]').checked).toBe(false);
+    expect(find<HTMLInputElement>("#takt-wipLimit").disabled).toBe(false);
+    expect(find("output").textContent).toBe("0 tick");
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(lastValue(onChange)).toEqual(target);
+  });
+
+  it("affiche les erreurs de réglages invalides sans les transmettre", () => {
+    const { controls, find, onChange } = mount();
+    controls.set({ ...target, demand: { city: -1, suv: 3, hybrid: 2 } });
+
+    expect(find("#takt-demand-city").getAttribute("aria-invalid")).toBe("true");
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

@@ -168,6 +168,7 @@ interface NumericView {
 interface RadioGroup<T extends string> {
   readonly choices: readonly HTMLLabelElement[];
   read(): T;
+  write(value: T): void;
 }
 
 function fieldId(field: NumericField): string {
@@ -205,6 +206,11 @@ function radioGroup<T extends string>(
   return {
     choices: radios.map(({ option, input }) => choice(input, option.label, option.hint)),
     read: () => radios.find(({ input }) => input.checked)?.option.value ?? selected,
+    write(value) {
+      for (const { option, input } of radios) {
+        input.checked = option.value === value;
+      }
+    },
   };
 }
 
@@ -296,6 +302,13 @@ function showErrors(
 /** Panneau de réglages monté. */
 export interface Controls {
   readonly element: HTMLFormElement;
+  /** Réglages actuellement saisis, valides ou non. */
+  value(): ControlsValue;
+  /**
+   * Remplace tous les réglages saisis, comme si le joueur les avait tapés : les erreurs
+   * sont recalculées et des réglages valides sont transmis à `onChange`.
+   */
+  set(value: ControlsValue): void;
 }
 
 /**
@@ -342,13 +355,31 @@ export function createControls(
     showErrors(fields, errors);
     return errors;
   };
-  form.addEventListener("input", () => {
-    const value = read();
+  const submit = (value: ControlsValue): void => {
     if (refresh(value).length === 0) {
       onChange(value);
     }
-  });
+  };
+  const write = (value: ControlsValue): void => {
+    flow.write(value.flow);
+    sequencing.write(value.sequencing);
+    jidoka.checked = value.jidoka;
+    fields.wipLimit.input.value = String(value.wipLimit);
+    fields.changeoverTime.input.value = String(value.changeoverTime);
+    fields.seed.input.value = String(value.seed);
+    for (const model of MODEL_IDS) {
+      fields[demandField(model)].input.value = String(value.demand[model]);
+    }
+  };
+  form.addEventListener("input", () => submit(read()));
   form.addEventListener("submit", (event) => event.preventDefault());
   refresh(initial);
-  return { element: form };
+  return {
+    element: form,
+    value: read,
+    set(value) {
+      write(value);
+      submit(read());
+    },
+  };
 }
