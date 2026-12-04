@@ -39,6 +39,20 @@ par l'expérience pourquoi le flux tiré, le Jidoka, le Heijunka et le Kaizen ch
 
 Raccourcis : <kbd>Espace</kbd> lecture ou pause, <kbd>→</kbd> ou <kbd>N</kbd> pas suivant, <kbd>R</kbd> réinitialiser.
 
+## Le modèle de simulation
+
+Takt avance par **ticks** : à chaque tick, chaque poste travaille, s'arrête ou attend. Tout est déterministe à
+graine égale : un même lien rejoue exactement la même production.
+
+| Paramètre                           | Valeur par défaut | Effet                                                                    |
+| ----------------------------------- | ----------------- | ------------------------------------------------------------------------ |
+| Takt (une demande client tous les…) | 8 ticks           | Le rythme à tenir ; le Yamazumi le trace en jaune.                       |
+| Temps de cycle par poste et modèle  | 2 à 7 ticks       | La peinture (6 à 7 ticks) est le goulot.                                 |
+| Taux de défaut par poste            | 2 % à 5 %         | La peinture est aussi la plus exposée ; le contrôle n'en crée jamais.    |
+| Détection au contrôle final         | 70 %              | Sans Jidoka, 30 % des défauts arrivés au contrôle filent chez le client. |
+| Arrêt andon (Jidoka) / retouche     | 4 / 8 ticks       | Corriger à la source coûte deux fois moins cher que retoucher à la fin.  |
+| Changement de série (SMED)          | 3 ticks           | Réglable de 0 à 6 ticks : c'est le levier qui rend le lissage rentable.  |
+
 ## L'usine logicielle derrière le produit
 
 Le produit est fabriqué comme une voiture sur la ligne d'Onnaing : la qualité est construite à chaque poste,
@@ -50,6 +64,27 @@ pas contrôlée en bout de chaîne.
 | **Poka-yoke** — empêcher l'erreur d'entrer       | Hook `pre-commit` local, TypeScript strict, Biome (lint + format), fins de ligne LF imposées.                        |
 | **Kaizen** — amélioration continue               | Petits incréments livrés par pull request, chacun mesuré par SonarCloud.                                             |
 | **Heijunka** — lissage                           | Un rythme de livraison régulier toute la nuit, sans rush final.                                                      |
+
+## Architecture
+
+```text
+src/
+├── core/    Le domaine, pur et sans DOM : modèle, simulation, indicateurs, Heijunka,
+│            Yamazumi, parcours et bilan Kaizen. Testé seul, déterministe.
+├── ui/      Les vues : leur logique de présentation est faite de fonctions pures testées à
+│            part ; le rendu, accessible, est construit nœud par nœud, sans innerHTML.
+├── share/   Le lien de partage (réglages dans le fragment de l'URL) et son QR code SVG.
+├── build/   La politique de sécurité du contenu posée à la construction.
+└── guard/   Les Poka-yoke : fichier d'appel Toyota intact, page d'entrée complète.
+```
+
+## Sécurité
+
+- **Politique de sécurité du contenu stricte** sur la page publiée : scripts et styles servis par le site
+  uniquement, rien en ligne, aucun objet, ni base ni cible de formulaire (`src/build/csp.ts`).
+- **Aucun HTML interprété** : le texte passe par `textContent`, les éléments sont créés un à un.
+- **Chaîne d'approvisionnement** : dépendances épinglées à la version exacte, `npm ci --ignore-scripts`,
+  actions GitHub épinglées par empreinte, `npm audit` en CI et audit Trivy par l'usine Toyota.
 
 ## Démarrer
 
