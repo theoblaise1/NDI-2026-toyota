@@ -215,8 +215,12 @@ body {
 }
 
 .kaizen-lesson {
-  margin: 0.75rem 0 0;
+  margin: 0.75rem 0;
   font-weight: 600;
+}
+
+.kaizen-next[hidden] {
+  display: none;
 }
 
 /* Lecteur */
@@ -236,6 +240,7 @@ body {
 
 .player-button,
 .share-copy,
+.kaizen-next,
 .kaizen-log-clear {
   display: inline-flex;
   align-items: center;
@@ -254,6 +259,7 @@ body {
 
 .player-button:hover,
 .share-copy:hover,
+.kaizen-next:hover,
 .kaizen-log-clear:hover {
   border-color: var(--ink);
 }

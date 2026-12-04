@@ -1,10 +1,17 @@
 /**
  * Panneau du parcours Kaizen : les cinq étapes, chacune sous forme de bouton. Un clic
  * applique l'étape aux réglages ; l'étape qui correspond aux réglages en vigueur est
- * marquée (`aria-current="step"`) et sa leçon est affichée sous la liste.
+ * marquée (`aria-current="step"`) et sa leçon est affichée sous la liste, suivie d'un
+ * bouton qui mène à l'étape suivante.
  */
-import { findStep, KAIZEN_PATH, type KaizenStep, type StepSettings } from "../core/kaizen-path";
-import { h, setText, type View } from "./dom";
+import {
+  findStep,
+  KAIZEN_PATH,
+  type KaizenStep,
+  nextStep,
+  type StepSettings,
+} from "../core/kaizen-path";
+import { h, icon, setText, type View } from "./dom";
 
 const INTRO =
   "Cinq étapes, un principe à la fois. Choisissez une étape, lancez la production, " +
@@ -45,6 +52,18 @@ export function createKaizenPathPanel(onSelect: (step: KaizenStep) => void): Vie
     return button;
   });
   const lesson = h("p", { class: "kaizen-lesson", "aria-live": "polite" });
+  const next = h("button", { type: "button", class: "kaizen-next", hidden: true });
+  let following: KaizenStep | null = null;
+  next.addEventListener("click", () => {
+    if (following === null) {
+      return;
+    }
+    onSelect(following);
+    // Après la dernière étape, le bouton disparaît : le focus revient à l'étape courante.
+    if (next.hidden) {
+      buttons.find((button) => button.hasAttribute("aria-current"))?.focus();
+    }
+  });
   return {
     element: h(
       "div",
@@ -52,6 +71,7 @@ export function createKaizenPathPanel(onSelect: (step: KaizenStep) => void): Vie
       h("p", { class: "kaizen-intro" }, INTRO),
       h("ol", { class: "kaizen-steps" }, ...buttons.map((button) => h("li", {}, button))),
       lesson,
+      next,
     ),
     update(settings) {
       const current = findStep(settings);
@@ -63,6 +83,11 @@ export function createKaizenPathPanel(onSelect: (step: KaizenStep) => void): Vie
         }
       });
       setText(lesson, describeLesson(settings));
+      following = current === null ? null : nextStep(current);
+      next.hidden = following === null;
+      next.replaceChildren(
+        ...(following === null ? [] : [`Étape suivante : ${following.title} `, icon("→")]),
+      );
     },
   };
 }

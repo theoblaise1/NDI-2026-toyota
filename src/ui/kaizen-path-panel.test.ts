@@ -82,3 +82,65 @@ describe("createKaizenPathPanel", () => {
     expect(panel.element.querySelector(".kaizen-lesson")?.getAttribute("aria-live")).toBe("polite");
   });
 });
+
+describe("bouton Étape suivante", () => {
+  function nextButton(panel: ReturnType<typeof mount>["panel"]): HTMLButtonElement {
+    const button = panel.element.querySelector<HTMLButtonElement>(".kaizen-next");
+    if (button === null) {
+      throw new Error("Bouton Étape suivante introuvable");
+    }
+    return button;
+  }
+
+  it("nomme l'étape suivante, la flèche restant décorative", () => {
+    const { panel } = mount();
+    panel.update(settingsOf("depart"));
+    const next = nextButton(panel);
+
+    expect(next.hidden).toBe(false);
+    expect(next.textContent).toBe("Étape suivante : Flux tiré →︎");
+    expect(next.querySelector(".icon")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("transmet l'étape suivante au clic", () => {
+    const { panel, onSelect } = mount();
+    panel.update(settingsOf("jidoka"));
+    nextButton(panel).click();
+
+    expect(onSelect).toHaveBeenCalledWith(KAIZEN_PATH[3]);
+  });
+
+  it("disparaît après la dernière étape et avec des réglages libres", () => {
+    const { panel } = mount();
+
+    panel.update(settingsOf("smed"));
+    expect(nextButton(panel).hidden).toBe(true);
+    expect(nextButton(panel).textContent).toBe("");
+
+    panel.update({ ...settingsOf("depart"), changeoverTime: 1 });
+    expect(nextButton(panel).hidden).toBe(true);
+  });
+
+  it("rend le focus à l'étape courante quand il disparaît sous le focus", () => {
+    const onSelect = vi.fn<(step: KaizenStep) => void>();
+    const panel = createKaizenPathPanel((step) => {
+      onSelect(step);
+      panel.update(step.settings);
+    });
+    document.body.replaceChildren(panel.element);
+    panel.update(settingsOf("heijunka"));
+    const next = nextButton(panel);
+    next.focus();
+    next.click();
+
+    expect(next.hidden).toBe(true);
+    expect(document.activeElement?.getAttribute("data-step")).toBe("smed");
+  });
+
+  it("ne fait rien tant qu'aucune étape n'est reconnue", () => {
+    const { panel, onSelect } = mount();
+    nextButton(panel).click();
+
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+});
