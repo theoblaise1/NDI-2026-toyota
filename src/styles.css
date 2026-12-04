@@ -613,27 +613,29 @@ kbd {
   font-size: 0.8125rem;
 }
 
-/* Yamazumi */
+/* Tableaux de mesure (Yamazumi, bilan Kaizen) */
 
-.yamazumi-table {
+.data-table {
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.yamazumi-table th,
-.yamazumi-table td {
+.data-table th,
+.data-table td {
   padding: 0.375rem 0.5rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: middle;
 }
 
-.yamazumi-table thead th {
+.data-table thead th {
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 600;
 }
+
+/* Yamazumi */
 
 .yamazumi-pile {
   width: 55%;
