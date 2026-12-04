@@ -113,10 +113,12 @@ describe("createYamazumiView", () => {
     const view = createYamazumiView();
     view.update(createSimulation(DEFAULT_LINE_CONFIG, LEVELED));
 
-    const track = view.element.querySelector('[data-station="painting"] .yamazumi-track');
+    const track = view.element.querySelector<HTMLElement>(
+      '[data-station="painting"] .yamazumi-track',
+    );
     expect(track?.getAttribute("aria-hidden")).toBe("true");
-    expect(track?.getAttribute("style")).toBe("--takt: 85.6%");
-    expect(track?.querySelector(".yamazumi-cycle")?.getAttribute("style")).toBe("width: 66.8%");
+    expect(track?.style.getPropertyValue("--takt")).toBe("85.6%");
+    expect(track?.querySelector<HTMLElement>(".yamazumi-cycle")?.style.width).toBe("66.8%");
   });
 
   it("affiche le verdict et la légende du dessin", () => {

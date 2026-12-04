@@ -86,8 +86,18 @@ export function describeYamazumi(yamazumi: Yamazumi): YamazumiView {
   };
 }
 
+// Les dimensions passent par le CSSOM, que la politique de sécurité du contenu autorise,
+// et non par des attributs style en ligne, qu'elle bloque.
 function segment(kind: "cycle" | "changeover", width: number): HTMLSpanElement {
-  return h("span", { class: `yamazumi-${kind}`, style: `width: ${width}%` });
+  const element = h("span", { class: `yamazumi-${kind}` });
+  element.style.width = `${width}%`;
+  return element;
+}
+
+function track(taktPosition: number, ...segments: readonly HTMLSpanElement[]): HTMLSpanElement {
+  const element = h("span", { class: "yamazumi-track", "aria-hidden": "true" }, ...segments);
+  element.style.setProperty("--takt", `${taktPosition}%`);
+  return element;
 }
 
 function renderRow(row: YamazumiRowView, taktPosition: number): HTMLTableRowElement {
@@ -101,9 +111,8 @@ function renderRow(row: YamazumiRowView, taktPosition: number): HTMLTableRowElem
     h(
       "td",
       { class: "yamazumi-pile" },
-      h(
-        "span",
-        { class: "yamazumi-track", "aria-hidden": "true", style: `--takt: ${taktPosition}%` },
+      track(
+        taktPosition,
         segment("cycle", row.cycleWidth),
         segment("changeover", row.changeoverWidth),
       ),
