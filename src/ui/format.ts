@@ -37,3 +37,8 @@ export function pluralize(count: number, singular: string, plural: string): stri
 export function formatCount(count: number, singular: string, plural: string): string {
   return `${formatInteger(count)} ${pluralize(count, singular, plural)}`;
 }
+
+/** Durée à une décimale, en ticks accordés : « 1,5 tick », « 8,0 ticks ». */
+export function formatTicks(value: number): string {
+  return `${formatDecimal(value)} ${pluralize(value, "tick", "ticks")}`;
+}

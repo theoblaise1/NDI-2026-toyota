@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatDecimal, formatInteger, formatPercent, pluralize } from "./format";
+import {
+  formatCount,
+  formatDecimal,
+  formatInteger,
+  formatPercent,
+  formatTicks,
+  pluralize,
+} from "./format";
 
 /** Les formats français utilisent des espaces insécables : on les normalise pour comparer. */
 function plain(text: string): string {
@@ -46,5 +53,13 @@ describe("formatCount", () => {
   it("associe la quantité formatée et le mot accordé", () => {
     expect(formatCount(1, "voiture", "voitures")).toBe("1 voiture");
     expect(plain(formatCount(1500, "voiture", "voitures"))).toBe("1 500 voitures");
+  });
+});
+
+describe("formatTicks", () => {
+  it("donne une durée à une décimale, en ticks accordés", () => {
+    expect(formatTicks(1.5)).toBe("1,5 tick");
+    expect(formatTicks(8)).toBe("8,0 ticks");
+    expect(formatTicks(6.25)).toBe("6,3 ticks");
   });
 });

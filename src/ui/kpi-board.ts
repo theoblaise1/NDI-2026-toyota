@@ -6,7 +6,7 @@ import { computeKpis, type Kpis } from "../core/kpi";
 import { STATION_LABELS } from "../core/model";
 import type { SimState } from "../core/simulation";
 import { h, icon, type View } from "./dom";
-import { formatCount, formatDecimal, formatInteger, formatPercent, pluralize } from "./format";
+import { formatCount, formatDecimal, formatInteger, formatPercent, formatTicks } from "./format";
 
 /** Ligne du tableau : identifiant stable, libellé, valeur formatée et explication. */
 export interface KpiRow {
@@ -20,10 +20,6 @@ export interface KpiRow {
 
 function row(id: string, label: string, value: string, hint: string, alert = false): KpiRow {
   return { id, label, value, hint, alert };
-}
-
-function formatTicks(value: number): string {
-  return `${formatDecimal(value)} ${pluralize(value, "tick", "ticks")}`;
 }
 
 /** Met en forme les indicateurs, dans l'ordre d'affichage. */
