@@ -5,6 +5,7 @@ import {
   APP_TAGLINE,
   APP_TITLE,
   type AppOptions,
+  describeRun,
   mountApp,
   type PageHistory,
   unmountApp,
@@ -50,6 +51,10 @@ function sharedLink(root: HTMLElement): string {
   return root.querySelector<HTMLInputElement>("#takt-share-url")?.value ?? "";
 }
 
+function rowHeaders(root: HTMLElement): (string | null)[] {
+  return [...root.querySelectorAll(".kaizen-log tbody th")].map((th) => th.textContent);
+}
+
 function press(target: EventTarget, key: string): void {
   target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 }
@@ -62,6 +67,21 @@ function edit(root: HTMLElement, selector: string, update: (input: HTMLInputElem
   update(input);
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
+
+describe("describeRun", () => {
+  it("nomme l'étape du parcours reproduite par les réglages", () => {
+    expect(describeRun(DEFAULT_CONTROLS)).toBe("La ligne à l'ancienne");
+  });
+
+  it("signale une graine ou une demande différente des valeurs par défaut", () => {
+    expect(
+      describeRun({ ...PULL_CONTROLS, seed: 42, demand: { city: 5, suv: 3, hybrid: 2 } }),
+    ).toBe("Réglages libres · graine 42 · demande 5/3/2");
+    expect(describeRun({ ...DEFAULT_CONTROLS, demand: { city: 8, suv: 4, hybrid: 5 } })).toBe(
+      "La ligne à l'ancienne · demande 8/4/5",
+    );
+  });
+});
 
 describe("mountApp", () => {
   beforeEach(() => {
@@ -100,6 +120,7 @@ describe("mountApp", () => {
       "Indicateurs",
       "Équilibrage des postes (Yamazumi)",
       "Journal des événements",
+      "Bilan Kaizen",
       "Partager cette ligne",
     ]);
   });
@@ -191,6 +212,37 @@ describe("mountApp", () => {
     const root = mount();
 
     expect(root.querySelector('[data-step="depart"]')?.getAttribute("aria-current")).toBe("step");
+  });
+
+  it("inscrit chaque production terminée au bilan Kaizen et mesure le progrès", () => {
+    const root = mount();
+    expect(text(root, ".kaizen-log-verdict")).toMatch(/^Aucune production terminée/);
+
+    press(root, " ");
+    vi.advanceTimersByTime(DEFAULT_DELAY * 400);
+    press(root, "n");
+    expect(rowHeaders(root)).toEqual(["1. La ligne à l'ancienne"]);
+
+    root.querySelector<HTMLButtonElement>('[data-step="flux-tire"]')?.click();
+    press(root, " ");
+    vi.advanceTimersByTime(DEFAULT_DELAY * 400);
+    expect(rowHeaders(root)).toEqual(["1. La ligne à l'ancienne", "2. Flux tiré"]);
+    expect(
+      root
+        .querySelector('.kaizen-log tbody tr:last-child [data-metric="lead-time"]')
+        ?.getAttribute("data-trend"),
+    ).toBe("better");
+
+    root.querySelector<HTMLButtonElement>(".kaizen-log-clear")?.click();
+    expect(rowHeaders(root)).toEqual([]);
+  });
+
+  it("nomme « Réglages libres » un essai hors du parcours", () => {
+    const root = mount(fakePage({ ...DEFAULT_CONTROLS, seed: 7, changeoverTime: 1 }));
+    press(root, " ");
+    vi.advanceTimersByTime(DEFAULT_DELAY * 400);
+
+    expect(rowHeaders(root)).toEqual(["1. Réglages libres · graine 7"]);
   });
 
   it("garde la simulation en cours et l'URL quand une saisie est invalide", () => {

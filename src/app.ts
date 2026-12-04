@@ -1,11 +1,13 @@
 /**
  * Composition de l'application : en-tête, lecteur et vue de la ligne, parcours Kaizen,
- * réglages, indicateurs, Yamazumi, journal et partage. Chaque partie vit dans son propre
- * module de `ui/`.
+ * réglages, indicateurs, Yamazumi, journal, bilan Kaizen et partage. Chaque partie vit dans
+ * son propre module de `ui/`.
  * Les réglages vivent aussi dans le fragment de l'URL : un lien rouvre le même scénario.
  */
-import { applyStep } from "./core/kaizen-path";
-import { createSimulation, type SimState } from "./core/simulation";
+import { appendRun, type RunRecord } from "./core/kaizen-log";
+import { applyStep, findStep } from "./core/kaizen-path";
+import { computeKpis } from "./core/kpi";
+import { createSimulation, isFinished, type SimState } from "./core/simulation";
 import { decodeControls, encodeControls } from "./share/state-codec";
 import {
   type ControlsValue,
@@ -14,8 +16,9 @@ import {
   toLineConfig,
   toOrders,
 } from "./ui/controls";
-import { type Child, h } from "./ui/dom";
+import { type Child, h, type View } from "./ui/dom";
 import { createEventLog } from "./ui/event-log";
+import { createKaizenLogView } from "./ui/kaizen-log-view";
 import { createKaizenPathPanel } from "./ui/kaizen-path-panel";
 import { createKpiBoard } from "./ui/kpi-board";
 import { createLineView } from "./ui/line-view";
@@ -64,6 +67,34 @@ interface ScenarioLink {
   save(value: ControlsValue): string;
 }
 
+/** Nom d'un essai dont les réglages ne correspondent à aucune étape du parcours. */
+export const FREE_SETTINGS_LABEL = "Réglages libres";
+
+/**
+ * Nom d'un essai dans le bilan : l'étape du parcours que ses réglages reproduisent, ou
+ * « Réglages libres », complété de la graine et de la demande si elles diffèrent des valeurs
+ * par défaut, pour ne pas comparer sans le voir deux essais menés dans des conditions différentes.
+ */
+export function describeRun(settings: ControlsValue): string {
+  const parts = [findStep(settings)?.title ?? FREE_SETTINGS_LABEL];
+  if (settings.seed !== DEFAULT_CONTROLS.seed) {
+    parts.push(`graine ${settings.seed}`);
+  }
+  const { city, suv, hybrid } = settings.demand;
+  const usual = DEFAULT_CONTROLS.demand;
+  if (city !== usual.city || suv !== usual.suv || hybrid !== usual.hybrid) {
+    parts.push(`demande ${city}/${suv}/${hybrid}`);
+  }
+  return parts.join(" · ");
+}
+
+/** Registre du bilan Kaizen, relié à sa vue. */
+interface KaizenLogRecorder {
+  /** Inscrit la production si elle vient de se terminer ; sans effet sinon. */
+  record(state: SimState, settings: ControlsValue): void;
+  clear(): void;
+}
+
 /** Démontage de l'application déjà présente dans une racine (minuterie, raccourcis). */
 const unmountByRoot = new WeakMap<HTMLElement, () => void>();
 
@@ -79,6 +110,35 @@ function scenarioLink(pageLocation: PageLocation, pageHistory: PageHistory): Sce
       pageHistory.replaceState(null, "", fragment);
       return new URL(fragment, pageLocation.href).href;
     },
+  };
+}
+
+/**
+ * Inscrit au bilan chaque production menée à son terme, une seule fois, sous le nom de
+ * ses réglages (voir `describeRun`).
+ */
+function kaizenLogRecorder(view: View<readonly RunRecord[]>): KaizenLogRecorder {
+  let runs: readonly RunRecord[] = [];
+  let recorded: SimState | null = null;
+  const show = (next: readonly RunRecord[]): void => {
+    runs = next;
+    view.update(runs);
+  };
+  return {
+    record(state, settings) {
+      if (!isFinished(state) || state === recorded) {
+        return;
+      }
+      recorded = state;
+      show(
+        appendRun(runs, {
+          label: describeRun(settings),
+          ticks: state.tick,
+          kpis: computeKpis(state),
+        }),
+      );
+    },
+    clear: () => show([]),
   };
 }
 
@@ -121,16 +181,21 @@ export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
   const yamazumi = createYamazumiView();
   const log = createEventLog();
   const share = createSharePanel();
+  const bilan = createKaizenLogView(() => recorder.clear());
+  const recorder = kaizenLogRecorder(bilan);
+  let settings = link.initial;
   const render = (snapshot: PlayerSnapshot): void => {
     bar.update(snapshot);
     for (const view of [line, kpis, yamazumi, log]) {
       view.update(snapshot.state);
     }
+    recorder.record(snapshot.state, settings);
   };
   const player = createPlayer(simulationFrom(link.initial), { ...playerOptions, onChange: render });
   const bar = createPlayerBar(player);
   const kaizen = createKaizenPathPanel((step) => controls.set(applyStep(step, controls.value())));
   const controls = createControls(link.initial, (value) => {
+    settings = value;
     player.load(simulationFrom(value));
     kaizen.update(value);
     share.update(link.save(value));
@@ -146,10 +211,12 @@ export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
       panel("kpis", "Indicateurs", kpis.element),
       panel("yamazumi", "Équilibrage des postes (Yamazumi)", yamazumi.element),
       panel("events", "Journal des événements", log.element),
+      panel("bilan", "Bilan Kaizen", bilan.element),
       panel("share", "Partager cette ligne", share.element),
     ),
   );
   render(player.snapshot());
+  recorder.clear();
   kaizen.update(link.initial);
   share.update(link.save(link.initial));
   // Raccourcis écoutés sur toute la page : ils répondent dès le chargement, focus sur <body>.
