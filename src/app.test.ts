@@ -97,6 +97,7 @@ describe("mountApp", () => {
       "La ligne de production",
       "Réglages",
       "Indicateurs",
+      "Équilibrage des postes (Yamazumi)",
       "Journal des événements",
       "Partager cette ligne",
     ]);
@@ -107,6 +108,7 @@ describe("mountApp", () => {
 
     expect(root.querySelectorAll(".station")).toHaveLength(5);
     expect(root.querySelectorAll(".kpi")).toHaveLength(10);
+    expect(root.querySelectorAll(".yamazumi-row")).toHaveLength(5);
     expect(text(root, ".player-clock")).toBe("Tick 0 · 0 / 16 voitures livrées");
     expect(text(root, '[role="status"]')).toBe("Prêt : lancez la production.");
   });
@@ -150,6 +152,23 @@ describe("mountApp", () => {
 
     expect(text(root, ".player-clock")).toBe("Tick 0 · 0 / 16 voitures livrées");
     expect(text(root, ".buffer-text")).toContain("cartes kanban");
+  });
+
+  it("recalcule le Yamazumi : le lissage surcharge la peinture tant que le SMED n'est pas fait", () => {
+    const root = mount();
+    expect(text(root, ".yamazumi-summary")).toMatch(/^Tous les postes tiennent le takt/);
+
+    edit(root, 'input[value="leveled"]', (input) => {
+      input.checked = true;
+    });
+    expect(text(root, ".yamazumi-summary")).toMatch(
+      /^1 poste dépasse le takt de 8,0 ticks : Peinture./,
+    );
+
+    edit(root, "#takt-changeoverTime", (input) => {
+      input.value = "0";
+    });
+    expect(text(root, ".yamazumi-summary")).toMatch(/^Tous les postes tiennent le takt/);
   });
 
   it("garde la simulation en cours et l'URL quand une saisie est invalide", () => {
