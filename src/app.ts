@@ -1,8 +1,10 @@
 /**
- * Composition de l'application : en-tête, lecteur et vue de la ligne, réglages,
- * indicateurs, Yamazumi, journal et partage. Chaque partie vit dans son propre module de `ui/`.
+ * Composition de l'application : en-tête, lecteur et vue de la ligne, parcours Kaizen,
+ * réglages, indicateurs, Yamazumi, journal et partage. Chaque partie vit dans son propre
+ * module de `ui/`.
  * Les réglages vivent aussi dans le fragment de l'URL : un lien rouvre le même scénario.
  */
+import { applyStep } from "./core/kaizen-path";
 import { createSimulation, type SimState } from "./core/simulation";
 import { decodeControls, encodeControls } from "./share/state-codec";
 import {
@@ -14,6 +16,7 @@ import {
 } from "./ui/controls";
 import { type Child, h } from "./ui/dom";
 import { createEventLog } from "./ui/event-log";
+import { createKaizenPathPanel } from "./ui/kaizen-path-panel";
 import { createKpiBoard } from "./ui/kpi-board";
 import { createLineView } from "./ui/line-view";
 import {
@@ -126,8 +129,10 @@ export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
   };
   const player = createPlayer(simulationFrom(link.initial), { ...playerOptions, onChange: render });
   const bar = createPlayerBar(player);
+  const kaizen = createKaizenPathPanel((step) => controls.set(applyStep(step, controls.value())));
   const controls = createControls(link.initial, (value) => {
     player.load(simulationFrom(value));
+    kaizen.update(value);
     share.update(link.save(value));
   });
   root.replaceChildren(
@@ -136,6 +141,7 @@ export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
       "div",
       { class: "workspace" },
       panel("line", "La ligne de production", bar.element, line.element),
+      panel("kaizen", "Parcours Kaizen", kaizen.element),
       panel("controls", "Réglages", controls.element),
       panel("kpis", "Indicateurs", kpis.element),
       panel("yamazumi", "Équilibrage des postes (Yamazumi)", yamazumi.element),
@@ -144,6 +150,7 @@ export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
     ),
   );
   render(player.snapshot());
+  kaizen.update(link.initial);
   share.update(link.save(link.initial));
   // Raccourcis écoutés sur toute la page : ils répondent dès le chargement, focus sur <body>.
   const unbindShortcuts = bindShortcuts(root.ownerDocument.documentElement, player);

@@ -95,6 +95,7 @@ describe("mountApp", () => {
 
     expect(titles).toEqual([
       "La ligne de production",
+      "Parcours Kaizen",
       "Réglages",
       "Indicateurs",
       "Équilibrage des postes (Yamazumi)",
@@ -169,6 +170,27 @@ describe("mountApp", () => {
       input.value = "0";
     });
     expect(text(root, ".yamazumi-summary")).toMatch(/^Tous les postes tiennent le takt/);
+  });
+
+  it("applique une étape du parcours Kaizen aux réglages, à la ligne et au lien", () => {
+    const page = fakePage();
+    const root = mount(page);
+    press(root, "n");
+    root.querySelector<HTMLButtonElement>('[data-step="smed"]')?.click();
+
+    expect(text(root, ".player-clock")).toBe("Tick 0 · 0 / 16 voitures livrées");
+    expect(root.querySelector<HTMLInputElement>('input[value="leveled"]')?.checked).toBe(true);
+    expect(root.querySelector<HTMLInputElement>("#takt-changeoverTime")?.value).toBe("0");
+    expect(root.querySelector('[data-step="smed"]')?.getAttribute("aria-current")).toBe("step");
+    expect(text(root, ".kaizen-lesson")).toMatch(/^Étape 5 sur 5 · SMED/);
+    expect(text(root, ".yamazumi-summary")).toMatch(/^Tous les postes tiennent le takt/);
+    expect(sharedLink(root)).toContain("s=leveled");
+  });
+
+  it("reconnaît dès le montage l'étape de départ du parcours", () => {
+    const root = mount();
+
+    expect(root.querySelector('[data-step="depart"]')?.getAttribute("aria-current")).toBe("step");
   });
 
   it("garde la simulation en cours et l'URL quand une saisie est invalide", () => {
