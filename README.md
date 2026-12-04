@@ -31,7 +31,10 @@ par l'expérience pourquoi le flux tiré, le Jidoka, le Heijunka et le Kaizen ch
 4. **Lisez le Yamazumi** : chaque poste y empile son temps de cycle moyen et son changement de série
    amorti, face au trait du takt. Un poste au-delà du takt ne peut pas suivre la demande : c'est là
    qu'il faut faire Kaizen.
-5. **Partagez la ligne** : les réglages vivent dans l'adresse de la page ; le panneau _Partager cette ligne_
+5. **Mesurez vos progrès dans le bilan Kaizen** : chaque production menée jusqu'à la dernière livraison s'y
+   inscrit, sous le nom de son étape. Chaque indicateur y est comparé à l'essai précédent : ✔ en progrès,
+   ✖ en recul, = stable. Le Kaizen se juge sur la trajectoire, pas sur un résultat isolé.
+6. **Partagez la ligne** : les réglages vivent dans l'adresse de la page ; le panneau _Partager cette ligne_
    donne le lien et son QR code.
 
 Raccourcis : <kbd>Espace</kbd> lecture ou pause, <kbd>→</kbd> ou <kbd>N</kbd> pas suivant, <kbd>R</kbd> réinitialiser.
