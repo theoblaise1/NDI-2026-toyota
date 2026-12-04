@@ -10,9 +10,18 @@ par l'expérience pourquoi le flux tiré, le Jidoka, le Heijunka et le Kaizen ch
 
 ## Comment jouer
 
-1. **Lancez la ligne telle quelle** : flux poussé, fabrication par lots, Jidoka coupé. Regardez les voitures
-   s'entasser devant la soudure et la peinture, et des défauts filer jusqu'au client.
-2. **Changez un réglage à la fois** et relancez :
+1. **Suivez le parcours Kaizen** : cinq étapes, un principe à la fois. Chaque étape règle la ligne pour vous et
+   dit ce qu'il faut observer ; chaque leçon est vérifiée par la simulation (tests de `core/kaizen-path`).
+
+   | Étape                 | Principe                   | Ce que vous observez                                                        |
+   | --------------------- | -------------------------- | --------------------------------------------------------------------------- |
+   | La ligne à l'ancienne | Point de départ            | Les voitures s'entassent devant la soudure et la peinture.                  |
+   | Flux tiré             | Kanban (une carte)         | Chaque stock se limite à une voiture ; le délai moyen chute d'environ 15 %. |
+   | Jidoka                | Arrêt au premier défaut    | Plus aucun défaut livré au client, plus aucune retouche au contrôle.        |
+   | Heijunka              | Production lissée          | Les changements de série font déborder la peinture au-dessus du takt.       |
+   | SMED                  | Changement de série éclair | Chaque poste tient le takt : c'est la ligne TPS.                            |
+
+2. **Ou changez un réglage à la fois** et relancez :
    - **Flux** : _Poussé_ ou _Tiré (kanban)_, avec la limite d'en-cours (cartes kanban par stock) ;
    - **Jidoka** : chaque défaut déclenche un andon et se corrige au poste où il naît ;
    - **Séquencement** : _Par lots_ ou _Lissé (Heijunka)_, avec le temps de changement de série (SMED) ;
