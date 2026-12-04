@@ -104,6 +104,8 @@ describe("mountApp", () => {
     expect(text(root, "h1")).toBe(APP_TITLE);
     expect(text(root, ".app-tagline")).toBe(APP_TAGLINE);
     expect(text(root, ".app-intro")).toBe(APP_INTRO);
+    expect(APP_INTRO).toContain("parcours Kaizen");
+    expect(APP_INTRO).toContain("bilan");
   });
 
   it("compose des sections nommées par leur titre", () => {
