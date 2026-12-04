@@ -208,6 +208,15 @@ describe("mountApp", () => {
     expect(sharedLink(root)).toContain("s=leveled");
   });
 
+  it("avance d'une étape avec le bouton Étape suivante", () => {
+    const root = mount();
+    root.querySelector<HTMLButtonElement>(".kaizen-next")?.click();
+
+    expect(root.querySelector<HTMLInputElement>('input[value="pull"]')?.checked).toBe(true);
+    expect(text(root, ".kaizen-lesson")).toMatch(/^Étape 2 sur 5 · Flux tiré/);
+    expect(text(root, ".kaizen-next")).toMatch(/^Étape suivante : Jidoka/);
+  });
+
   it("reconnaît dès le montage l'étape de départ du parcours", () => {
     const root = mount();
 
