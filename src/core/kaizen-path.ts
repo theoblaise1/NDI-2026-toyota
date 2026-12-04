@@ -108,3 +108,9 @@ function sameSettings(step: StepSettings, current: StepSettings): boolean {
 export function findStep(current: StepSettings): KaizenStep | null {
   return KAIZEN_PATH.find((step) => sameSettings(step.settings, current)) ?? null;
 }
+
+/** Étape qui suit celle fournie dans le parcours, ou null après la dernière. */
+export function nextStep(step: KaizenStep): KaizenStep | null {
+  const index = KAIZEN_PATH.indexOf(step);
+  return index === -1 ? null : (KAIZEN_PATH[index + 1] ?? null);
+}
