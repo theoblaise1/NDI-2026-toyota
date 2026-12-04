@@ -10,8 +10,8 @@ par l'expérience pourquoi le flux tiré, le Jidoka, le Heijunka et le Kaizen ch
 
 ## Comment jouer
 
-1. **Lancez la ligne telle quelle** : flux poussé, fabrication par lots, Jidoka coupé. Regardez l'en-cours
-   gonfler et les défauts filer jusqu'au client.
+1. **Lancez la ligne telle quelle** : flux poussé, fabrication par lots, Jidoka coupé. Regardez les voitures
+   s'entasser devant la soudure et la peinture, et des défauts filer jusqu'au client.
 2. **Changez un réglage à la fois** et relancez :
    - **Flux** : _Poussé_ ou _Tiré (kanban)_, avec la limite d'en-cours (cartes kanban par stock) ;
    - **Jidoka** : chaque défaut déclenche un andon et se corrige au poste où il naît ;
@@ -19,7 +19,10 @@ par l'expérience pourquoi le flux tiré, le Jidoka, le Heijunka et le Kaizen ch
    - **Demande** par modèle (citadine, SUV urbain, hybride) et **graine des aléas** pour rejouer exactement le même scénario.
 3. **Comparez les indicateurs** : débit, délai moyen, en-cours, rendement premier passage, défauts livrés,
    andons tirés et retouches. Le journal des événements raconte chaque arrêt de ligne.
-4. **Partagez la ligne** : les réglages vivent dans l'adresse de la page ; le panneau _Partager cette ligne_
+4. **Lisez le Yamazumi** : chaque poste y empile son temps de cycle moyen et son changement de série
+   amorti, face au trait du takt. Un poste au-delà du takt ne peut pas suivre la demande : c'est là
+   qu'il faut faire Kaizen.
+5. **Partagez la ligne** : les réglages vivent dans l'adresse de la page ; le panneau _Partager cette ligne_
    donne le lien et son QR code.
 
 Raccourcis : <kbd>Espace</kbd> lecture ou pause, <kbd>→</kbd> ou <kbd>N</kbd> pas suivant, <kbd>R</kbd> réinitialiser.
